@@ -519,6 +519,75 @@ describe('SplitPane divider size accounting', () => {
 
     expect(totalPaneWidth).toBeCloseTo(expectedTotal, 0);
   });
+
+  it('sizes the default divider with a minimum so CSS classes can override it', async () => {
+    render(
+      <SplitPane direction="horizontal">
+        <Pane>Pane 1</Pane>
+        <Pane>Pane 2</Pane>
+      </SplitPane>
+    );
+
+    await act(async () => {
+      await vi.runAllTimersAsync();
+    });
+
+    const divider = screen.getByRole('separator');
+
+    // No inline width/height: those would beat class selectors (#877)
+    expect(divider.style.width).toBe('');
+    expect(divider.style.height).toBe('');
+    expect(divider.style.minWidth).toBe('1px');
+  });
+
+  it('uses min-height for the default divider in vertical direction', async () => {
+    render(
+      <SplitPane direction="vertical">
+        <Pane>Pane 1</Pane>
+        <Pane>Pane 2</Pane>
+      </SplitPane>
+    );
+
+    await act(async () => {
+      await vi.runAllTimersAsync();
+    });
+
+    const divider = screen.getByRole('separator');
+
+    expect(divider.style.width).toBe('');
+    expect(divider.style.height).toBe('');
+    expect(divider.style.minHeight).toBe('1px');
+  });
+
+  it('applies dividerSize to the default divider', async () => {
+    render(
+      <SplitPane direction="horizontal" dividerSize={8}>
+        <Pane>Pane 1</Pane>
+        <Pane>Pane 2</Pane>
+      </SplitPane>
+    );
+
+    await act(async () => {
+      await vi.runAllTimersAsync();
+    });
+
+    expect(screen.getByRole('separator').style.minWidth).toBe('8px');
+  });
+
+  it('lets dividerStyle set an explicit width', async () => {
+    render(
+      <SplitPane direction="horizontal" dividerStyle={{ width: 5 }}>
+        <Pane>Pane 1</Pane>
+        <Pane>Pane 2</Pane>
+      </SplitPane>
+    );
+
+    await act(async () => {
+      await vi.runAllTimersAsync();
+    });
+
+    expect(screen.getByRole('separator').style.width).toBe('5px');
+  });
 });
 
 describe('SplitPane snapToPoint prop', () => {
