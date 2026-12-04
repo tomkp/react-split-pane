@@ -49,11 +49,15 @@ export function Divider(props: DividerProps) {
     currentSize,
     minSize,
     maxSize,
+    dividerSize = 1,
     children,
   } = props;
 
   const orientation = direction === 'horizontal' ? 'vertical' : 'horizontal';
 
+  // The size is applied as a minimum rather than a fixed width/height so that
+  // class-based CSS (e.g. `.split-pane-divider.horizontal { width: 11px }`)
+  // can size the divider without fighting inline-style specificity.
   const defaultStyle: CSSProperties = {
     flex: 'none',
     position: 'relative',
@@ -61,11 +65,11 @@ export function Divider(props: DividerProps) {
     touchAction: 'none',
     ...(direction === 'horizontal'
       ? {
-          width: '1px',
+          minWidth: `${dividerSize}px`,
           cursor: disabled ? 'default' : 'col-resize',
         }
       : {
-          height: '1px',
+          minHeight: `${dividerSize}px`,
           cursor: disabled ? 'default' : 'row-resize',
         }),
     ...(isDragging && {

@@ -405,6 +405,7 @@ export function SplitPane(props: SplitPaneProps) {
             onKeyDown={handleKeyDown(index)}
             className={dividerClassName}
             style={dividerStyle}
+            dividerSize={dividerSize}
             currentSize={paneSize}
             minSize={dividerMinSize}
             maxSize={dividerMaxSize === Infinity ? undefined : dividerMaxSize}

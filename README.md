@@ -245,6 +245,7 @@ The divider is fully keyboard accessible:
 | `divider` | `ComponentType` | - | Custom divider component |
 | `dividerClassName` | `string` | - | Divider class name |
 | `dividerStyle` | `CSSProperties` | - | Divider inline styles |
+| `dividerSize` | `number` | `1` | Space the divider takes up between panes, in pixels. Used for pane size calculations and as the default divider's minimum size — see [Divider Size](#divider-size) |
 
 ### Pane Props
 
@@ -353,6 +354,27 @@ The default styles include dark mode support via `prefers-color-scheme`.
   outline-offset: -2px;
 }
 ```
+
+### Divider Size
+
+The default divider is 1px wide (or tall, for `direction="vertical"`). The size is applied as a `min-width`/`min-height`, so a plain CSS class can make it bigger:
+
+```css
+.split-pane-divider.horizontal {
+  width: 4px;
+}
+```
+
+`dividerSize` tells SplitPane how much space the divider takes up between panes, so the pane sizes add up to the container. Keep it in sync with your CSS, and set it when using a custom `divider` component that is not 1px:
+
+```tsx
+<SplitPane dividerSize={4}>
+  <Pane>Left</Pane>
+  <Pane>Right</Pane>
+</SplitPane>
+```
+
+It is the layout footprint rather than the visual size: a divider that uses negative margins to overlap the panes (like the expanded hover area below, 11px wide with `-5px` margins) still only takes up 1px, so the default is correct.
 
 ### Expanded Hover Area
 

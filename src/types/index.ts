@@ -59,7 +59,12 @@ export interface SplitPaneProps {
   /** Custom divider class name */
   dividerClassName?: string;
 
-  /** Size of the divider in pixels (used for accurate pane size calculations) */
+  /**
+   * Space the divider takes up between panes, in pixels (its layout footprint,
+   * not necessarily its visual width). Used for pane size calculations and as
+   * the default divider's minimum size. Set this to match a custom divider.
+   * @default 1
+   */
   dividerSize?: number;
 
   /** Pane children */
@@ -131,6 +136,9 @@ export interface DividerProps {
 
   /** Inline styles */
   style?: CSSProperties | undefined;
+
+  /** Space the divider takes up between panes, in pixels */
+  dividerSize?: number | undefined;
 
   /** Current size values for ARIA */
   currentSize?: number | undefined;
