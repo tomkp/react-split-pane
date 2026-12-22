@@ -36,6 +36,61 @@ describe('SplitPane', () => {
     expect(screen.getByText('Pane 2')).toBeInTheDocument();
   });
 
+  it('recalculates uncontrolled sizes when a pane is added or removed', async () => {
+    const renderPanes = (showDetails: boolean) => (
+      <SplitPane>
+        <Pane defaultSize={200}>List</Pane>
+        <Pane>Main</Pane>
+        {showDetails && <Pane defaultSize={300}>Details</Pane>}
+      </SplitPane>
+    );
+    const { container, rerender } = render(renderPanes(false));
+    await act(async () => {
+      await vi.runAllTimersAsync();
+    });
+
+    const getWidths = () =>
+      [...container.querySelectorAll<HTMLElement>('[data-pane]')].map(
+        (pane) => pane.style.width
+      );
+    expect(getWidths()).toEqual(['200px', '823px']);
+
+    rerender(renderPanes(true));
+    await act(async () => {
+      await vi.runAllTimersAsync();
+    });
+    expect(getWidths()).toEqual(['200px', '522px', '300px']);
+
+    rerender(renderPanes(false));
+    await act(async () => {
+      await vi.runAllTimersAsync();
+    });
+    expect(getWidths()).toEqual(['200px', '823px']);
+  });
+
+  it('keeps dragged sizes when a rerender does not change the pane count', async () => {
+    const renderPanes = (label: string) => (
+      <SplitPane>
+        <Pane defaultSize={300}>{label}</Pane>
+        <Pane>Main</Pane>
+      </SplitPane>
+    );
+    const { container, rerender } = render(renderPanes('before'));
+    await act(async () => {
+      await vi.runAllTimersAsync();
+    });
+
+    fireEvent.keyDown(screen.getByRole('separator'), { key: 'ArrowRight' });
+    rerender(renderPanes('after'));
+    await act(async () => {
+      await vi.runAllTimersAsync();
+    });
+
+    expect(container.querySelector('[data-pane]')).toHaveStyle({
+      width: '310px',
+    });
+  });
+
   it('renders divider between panes', async () => {
     const { container } = render(
       <SplitPane>
